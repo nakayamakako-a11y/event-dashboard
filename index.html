@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>イベント実績ダッシュボード 2026</title>
+<style>
+  :root {
+    --pink: #EDAA86;
+    --pink-light: #F5D5C5;
+    --pink-pale: #FDF0E8;
+    --gray-text: #4A4A4A;
+    --gray-mid: #A0A0A0;
+    --gray-light: #F0F0F0;
+    --yellow: #F5DC73;
+    --teal: #7CC7B7;
+    --blue: #65B6D4;
+    --purple: #AC7AB3;
+    --white: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: "Yu Gothic", "Hiragino Sans", Arial, sans-serif;
+    color: var(--gray-text);
+    background: var(--pink-pale);
+    line-height: 1.6;
+  }
+
+  header {
+    background: var(--pink);
+    color: var(--white);
+    padding: 40px 32px 32px;
+  }
+
+  header h1 {
+    margin: 0 0 6px;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  header p {
+    margin: 0;
+    font-size: 14px;
+    opacity: 0.9;
+  }
+
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 28px 24px 80px;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    background: var(--white);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 10px rgba(74,74,74,0.06);
+  }
+
+  .controls label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gray-text);
+    white-space: nowrap;
+  }
+
+  select {
+    flex: 1;
+    min-width: 260px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--pink-light);
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--gray-text);
+    background: var(--white);
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  select:focus {
+    outline: 2px solid var(--pink);
+    outline-offset: 1px;
+  }
+
+  .summary-note {
+    font-size: 12px;
+    color: var(--gray-mid);
+  }
+
+  .detail-card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 28px 28px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 10px rgba(74,74,74,0.06);
+  }
+
+  .detail-card .event-name {
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    color: var(--gray-text);
+  }
+
+  .detail-card .event-date {
+    font-size: 13px;
+    color: var(--gray-mid);
+    margin: 0 0 22px;
+  }
+
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 14px;
+  }
+
+  .metric {
+    background: var(--pink-pale);
+    border-radius: 12px;
+    padding: 16px 14px;
+    text-align: left;
+  }
+
+  .metric .num {
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--gray-text);
+    line-height: 1.1;
+  }
+
+  .metric .label {
+    font-size: 12px;
+    color: var(--gray-mid);
+    margin-top: 4px;
+  }
+
+  .metric.accent-mikomi .num { color: #C98B5F; }
+  .metric.accent-opp .num { color: #6FA89A; }
+  .metric.accent-valid .num { color: #4E94AC; }
+  .metric.accent-order .num { color: #8E5F95; }
+
+  .funnel {
+    margin-top: 22px;
+  }
+
+  .funnel-bar {
+    display: flex;
+    height: 28px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--gray-light);
+  }
+
+  .funnel-bar div {
+    height: 100%;
+  }
+
+  .funnel-legend {
+    display: flex;
+    gap: 18px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--gray-mid);
+  }
+
+  .funnel-legend span.dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 5px;
+  }
+
+  .all-events {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 24px 24px 8px;
+    box-shadow: 0 2px 10px rgba(74,74,74,0.06);
+  }
+
+  .all-events h2 {
+    font-size: 16px;
+    margin: 0 0 16px;
+    color: var(--gray-text);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th, td {
+    padding: 10px 8px;
+    text-align: right;
+    border-bottom: 1px solid var(--gray-light);
+    white-space: nowrap;
+  }
+
+  th:first-child, td:first-child {
+    text-align: left;
+    white-space: normal;
+    max-width: 320px;
+  }
+
+  th {
+    color: var(--gray-mid);
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  tbody tr {
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover {
+    background: var(--pink-pale);
+  }
+
+  tbody tr.active-row {
+    background: var(--pink-light);
+  }
+
+  tfoot td {
+    font-weight: 700;
+    border-top: 2px solid var(--pink);
+    border-bottom: none;
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+    padding-bottom: 16px;
+  }
+
+  .footnote {
+    font-size: 12px;
+    color: var(--gray-mid);
+    margin: 18px 0 0;
+    padding: 0 4px;
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 28px 18px 24px; }
+    main { padding: 20px 14px 60px; }
+    .detail-card, .all-events { padding: 20px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>2026年 イベント実績ダッシュボード</h1>
+  <p>Salesforce「イベント」キャンペーン実績（2026年1月〜6月開催分）</p>
+</header>
+
+<main>
+
+  <div class="controls">
+    <label for="eventSelect">イベントを選択</label>
+    <select id="eventSelect"></select>
+    <span class="summary-note" id="rangeNote"></span>
+  </div>
+
+  <section class="detail-card" id="detailCard">
+    <!-- JSで描画 -->
+  </section>
+
+  <section class="all-events">
+    <h2 id="oppTableTitle">商談詳細</h2>
+    <div class="table-scroll">
+      <table id="oppTable">
+        <thead>
+          <tr>
+            <th>商談名</th>
+            <th>フック者名</th>
+            <th>商談所有者</th>
+            <th>フェーズ</th>
+            <th>金額</th>
+          </tr>
+        </thead>
+        <tbody id="oppTableBody"></tbody>
+      </table>
+      <p id="noOppMsg" style="display:none; color: var(--gray-mid); font-size: 13px; padding: 16px 4px;">このイベントに紐づく商談はありません。</p>
+    </div>
+    <p class="footnote">
+      ※ 集計範囲：親キャンペーン「イベント」配下、2026年1〜6月開催の42キャンペーンに紐づく商談（全178件）。<br>
+      ※ 商談所有者は姓のみ表示。フェーズはSalesforceの「フェーズ」（StageName）をそのまま表示。<br>
+      ※ 「260610-12_commerce summit」はキャンペーン名のプレフィックス（2606）と実際の開催日（2026-03-17）が一致していません（要データ確認）。
+    </p>
+  </section>
+
+</main>
+
+<script>
+const DATA = [{"name": "260109_visumo day communeセッション再放送", "date": "2026-01-09", "total_leads": 88, "mikomi": 51, "opp_total": 0, "opp_valid": 0, "opp_order": 0}, {"name": "260113_commune共催セミナー再放送", "date": "2026-01-13", "total_leads": 202, "mikomi": 134, "opp_total": 7, "opp_valid": 2, "opp_order": 0}, {"name": "260115_ナーチャセミナー（コスメ・美容業界）", "date": "2026-01-15", "total_leads": 40, "mikomi": 25, "opp_total": 6, "opp_valid": 2, "opp_order": 0}, {"name": "260119_digdig共催録画セミナーReviCo登壇", "date": "2026-01-19", "total_leads": 29, "mikomi": 15, "opp_total": 0, "opp_valid": 0, "opp_order": 0}, {"name": "260121_マクロジ主催共催セミナーReviCo登壇", "date": "2026-01-21", "total_leads": 107, "mikomi": 71, "opp_total": 3, "opp_valid": 0, "opp_order": 0}, {"name": "260122_ナーチャセミナーReviCo登壇ワークマン事例", "date": "2026-01-22", "total_leads": 139, "mikomi": 46, "opp_total": 4, "opp_valid": 3, "opp_order": 1}, {"name": "260127_共催ECカンファレンスReviCo登壇", "date": "2026-01-27", "total_leads": 672, "mikomi": 391, "opp_total": 5, "opp_valid": 2, "opp_order": 1}, {"name": "260130_visumo,ReviCo,ecbeing合同交流会＆セミナー", "date": "2026-01-30", "total_leads": 97, "mikomi": 25, "opp_total": 0, "opp_valid": 0, "opp_order": 0}, {"name": "260204_港区ファッションテック展", "date": "2026-02-04", "total_leads": 20, "mikomi": 2, "opp_total": 0, "opp_valid": 0, "opp_order": 0}, {"name": "260204_WUUZY共催アーカイブセミナー", "date": "2026-02-04", "total_leads": 30, "mikomi": 13, "opp_total": 2, "opp_valid": 1, "opp_order": 0}, {"name": "260212_ナーチャセミナー（AT事例）", "date": "2026-02-12", "total_leads": 20, "mikomi": 16, "opp_total": 1, "opp_valid": 0, "opp_order": 0}, {"name": "260217_ジーニー共催セミナー", "date": "2026-02-17", "total_leads": 161, "mikomi": 68, "opp_total": 1, "opp_valid": 0, "opp_order": 0}, {"name": "260218-20_WhyDirect2026", "date": "2026-02-18", "total_leads": 250, "mikomi": 131, "opp_total": 15, "opp_valid": 6, "opp_order": 2}, {"name": "260219_ナーチャセミナー（ReviCo visumodayアーカイブ）", "date": "2026-02-19", "total_leads": 18, "mikomi": 13, "opp_total": 0, "opp_valid": 0, "opp_order": 0}, {"name": "260226-27_イーコマースフェア", "date": "2026-02-26", "total_leads": 64, "mikomi": 21, "opp_total": 6, "opp_valid": 5, "opp_order": 0}, {"name": "260227_オムニチャネルDay", "date": "2026-02-27", "total_leads": 918, "mikomi": 155, "opp_total": 0, "opp_valid": 0, "opp_order": 0}, {"name": "260227_イーコマースフェア（セミナー）", "date": "2026-02-27", "total_leads": 84, "mikomi": 44, "opp_total": 0, "opp_valid": 0, "opp_order": 0}, {"name": "260303_visumo主催動画活用共催セミナー", "date": "2026-03-03", "total_leads": 101, "mikomi": 55, "opp_total": 8, "opp_valid": 1, "opp_order": 0}, {"name": "260306_visumo meet up（食品業界向け）", "date": "2026-03-06", "total_leads": 3, "mikomi": 0, "opp_total": 0, "opp_valid": 0, "opp_order": 0}, {"name": "260310_ナーチャセミナーLOWYA事例", "date": "2026-03-10", "total_leads": 45, "mikomi": 37, "opp_total": 10, "opp_valid": 3, "opp_order": 0}, {"name": "260313_ecbeingセミナー", "date": "2026-03-13", "total_leads": 87, "mikomi": 15, "opp_total": 1, "opp_valid": 1, "opp_order": 0}, {"name": "260317-19_DirectAgenda", "date": "2026-03-17", "total_leads": 101, "mikomi": 39, "opp_total": 18, "opp_valid": 7, "opp_order": 3}, {"name": "260610-12_commerce summit", "date": "2026-03-17", "total_leads": 133, "mikomi": 63, "opp_total": 15, "opp_valid": 1, "opp_order": 0}, {"name": "260319_通販通信ECMO食品向け共催セミナー", "date": "2026-03-19", "total_leads": 121, "mikomi": 47, "opp_total": 1, "opp_valid": 0, "opp_order": 0}, {"name": "260326_GROOVE主催共催セミナー", "date": "2026-03-26", "total_leads": 140, "mikomi": 61, "opp_total": 0, "opp_valid": 0, "opp_order": 0}, {"name": "260402_ナーチャセミナーReviCo登壇ワークマン事例再放送", "date": "2026-04-02", "total_leads": 43, "mikomi": 31, "opp_total": 1, "opp_valid": 1, "opp_order": 0}, {"name": "260408_ファン・マーケティング共催セミナー", "date": "2026-04-08", "total_leads": 80, "mikomi": 27, "opp_total": 3, "opp_valid": 0, "opp_order": 0}, {"name": "260416_ナーチャセミナースタッフ投稿とvisumo活用", "date": "2026-04-16", "total_leads": 30, "mikomi": 7, "opp_total": 2, "opp_valid": 2, "opp_order": 1}, {"name": "260417_ecbeing主催ハイブリッドセミナー", "date": "2026-04-17", "total_leads": 0, "mikomi": 0, "opp_total": 0, "opp_valid": 0, "opp_order": 0}, {"name": "260422-24_MarketingWeek", "date": "2026-04-22", "total_leads": 414, "mikomi": 184, "opp_total": 34, "opp_valid": 21, "opp_order": 4}, {"name": "260423_ECのミカタマーケティングカンファレンス", "date": "2026-04-23", "total_leads": 115, "mikomi": 73, "opp_total": 9, "opp_valid": 0, "opp_order": 0}, {"name": "260428-0506_visumo主催動画活用共催セミナー再放送", "date": "2026-04-28", "total_leads": 88, "mikomi": 34, "opp_total": 1, "opp_valid": 0, "opp_order": 0}, {"name": "260428_WUZZY主催アパレルEC共催セミナー", "date": "2026-04-28", "total_leads": 51, "mikomi": 31, "opp_total": 2, "opp_valid": 1, "opp_order": 0}, {"name": "260520_コロニーインタラクティブ共催セミナー", "date": "2026-05-20", "total_leads": 76, "mikomi": 42, "opp_total": 3, "opp_valid": 1, "opp_order": 0}, {"name": "260522_ecbeing FORUM2026", "date": "2026-05-22", "total_leads": 31, "mikomi": 1, "opp_total": 10, "opp_valid": 7, "opp_order": 1}, {"name": "260526_Faber社共催GEOセミナー", "date": "2026-05-26", "total_leads": 121, "mikomi": 52, "opp_total": 2, "opp_valid": 2, "opp_order": 1}, {"name": "260527_ECMO主催共催ECカンファレンス", "date": "2026-05-27", "total_leads": 965, "mikomi": 433, "opp_total": 5, "opp_valid": 1, "opp_order": 0}, {"name": "260611_UNIVERSE PULSE共催セミナー（キーコーヒー様登壇）", "date": "2026-06-11", "total_leads": 329, "mikomi": 159, "opp_total": 3, "opp_valid": 0, "opp_order": 0}, {"name": "260624_ジーニー主催共催カンファレンス", "date": "2026-06-24", "total_leads": 0, "mikomi": 0, "opp_total": 0, "opp_valid": 0, "opp_order": 0}, {"name": "260624_visumo meet up（OMO）", "date": "2026-06-24", "total_leads": 21, "mikomi": 3, "opp_total": 0, "opp_valid": 0, "opp_order": 0}, {"name": "260625_再放送Faber社共催GEOセミナー", "date": "2026-06-25", "total_leads": 74, "mikomi": 33, "opp_total": 0, "opp_valid": 0, "opp_order": 0}, {"name": "260625_繊研新聞ファッションECアワード", "date": "2026-06-25", "total_leads": 0, "mikomi": 0, "opp_total": 0, "opp_valid": 0, "opp_order": 0}];
+const OPPS = [{"campaign": "260113_commune共催セミナー再放送", "name": "ホーユー-New-revico-sc", "hook": "IS笠井", "owner": "赤坂", "stage": "00-意思決定できず", "amount": null}, {"campaign": "260113_commune共催セミナー再放送", "name": "六甲バター-New2-sc", "hook": "IS左治木", "owner": "佐藤", "stage": "00-機会なし", "amount": null}, {"campaign": "260113_commune共催セミナー再放送", "name": "エンファム-New-sc", "hook": "IS笠井", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260113_commune共催セミナー再放送", "name": "福寿園-New-Revico", "hook": "IS笠井", "owner": "赤坂", "stage": "00-意思決定できず", "amount": null}, {"campaign": "260113_commune共催セミナー再放送", "name": "鹿児島製茶-New-sc", "hook": "IS笠井", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260113_commune共催セミナー再放送", "name": "カルビー-New4-sc", "hook": "IS左治木", "owner": "川本", "stage": "00-機会なし", "amount": null}, {"campaign": "260113_commune共催セミナー再放送", "name": "六甲バター-New3-sc", "hook": "IS左治木", "owner": "佐藤", "stage": "00-機会なし", "amount": null}, {"campaign": "260115_ナーチャセミナー（コスメ・美容業界）", "name": "JNTLコンシューマーヘルス-New3-v", "hook": "IS笠井", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260115_ナーチャセミナー（コスメ・美容業界）", "name": "札幌ヤクルト販売-New-s", "hook": "赤坂", "owner": "赤坂", "stage": "00-意思決定できず", "amount": null}, {"campaign": "260115_ナーチャセミナー（コスメ・美容業界）", "name": "御木本製薬-New-revico", "hook": "IS笠井", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260115_ナーチャセミナー（コスメ・美容業界）", "name": "アウラ-New-revico", "hook": "IS笠井", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260115_ナーチャセミナー（コスメ・美容業界）", "name": "ちふれホールディングス-New2-Prosocial", "hook": "IS笠井", "owner": "赤坂", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260115_ナーチャセミナー（コスメ・美容業界）", "name": "ちふれホールディングス-New-emotag", "hook": "赤坂", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260121_マクロジ主催共催セミナーReviCo登壇", "name": "ジェクス-New-ReviCo", "hook": "IS笠井", "owner": "倉井", "stage": "00-機会なし", "amount": null}, {"campaign": "260121_マクロジ主催共催セミナーReviCo登壇", "name": "澤田設計事務所-New-ReviCo", "hook": "IS笠井", "owner": "倉井", "stage": "00-[Pアポ] 情報提供で終了", "amount": null}, {"campaign": "260121_マクロジ主催共催セミナーReviCo登壇", "name": "ひかり味噌-New-Revico", "hook": "IS笠井", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260122_ナーチャセミナーReviCo登壇ワークマン事例", "name": "ジュエリー工房Orefice-New-ReviCo", "hook": "IS左治木", "owner": "倉井", "stage": "05-受注", "amount": null}, {"campaign": "260122_ナーチャセミナーReviCo登壇ワークマン事例", "name": "広島ガス-Cross-ReviCo", "hook": "IS小金澤", "owner": "倉井", "stage": "00-意思決定できず", "amount": null}, {"campaign": "260122_ナーチャセミナーReviCo登壇ワークマン事例", "name": "インターフォルム-Cross-Revico", "hook": "赤坂", "owner": "赤坂", "stage": "00-意思決定できず", "amount": null}, {"campaign": "260122_ナーチャセミナーReviCo登壇ワークマン事例", "name": "ベッセルホテル開発-Cross-ReviCo", "hook": "川本", "owner": "川本", "stage": "00-機会なし", "amount": null}, {"campaign": "260127_共催ECカンファレンスReviCo登壇", "name": "東京ユニフォーム-New-ReviCo", "hook": "IS左治木", "owner": "倉井", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260127_共催ECカンファレンスReviCo登壇", "name": "大河商事-New-ReviCo", "hook": "IS左治木", "owner": "倉井", "stage": "00-機会なし", "amount": null}, {"campaign": "260127_共催ECカンファレンスReviCo登壇", "name": "松井商事-New-RevICo", "hook": "IS左治木", "owner": "倉井", "stage": "00-機会なし", "amount": null}, {"campaign": "260127_共催ECカンファレンスReviCo登壇", "name": "日本ペットフード-New3-social", "hook": "IS左治木", "owner": "倉井", "stage": "05-受注", "amount": 80000}, {"campaign": "260127_共催ECカンファレンスReviCo登壇", "name": "リーフワークス-New-ReviCo", "hook": "IS左治木", "owner": "倉井", "stage": "00-機会なし", "amount": null}, {"campaign": "260204_WUUZY共催アーカイブセミナー", "name": "柴田科学-New-ReviCo", "hook": "IS左治木", "owner": "倉井", "stage": "00-機会なし", "amount": null}, {"campaign": "260204_WUUZY共催アーカイブセミナー", "name": "井桁堂-New-sc", "hook": "IS笠井", "owner": "赤坂", "stage": "00-意思決定できず", "amount": null}, {"campaign": "260212_ナーチャセミナー（AT事例）", "name": "一般財団法人国際教育振興会-New-ReviCo", "hook": "IS笠井", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260217_ジーニー共催セミナー", "name": "宮津市役所-New-s", "hook": "IS笠井", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260218-20_WhyDirect2026", "name": "大嶌屋-New-Revico", "hook": "赤坂", "owner": "赤坂", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260218-20_WhyDirect2026", "name": "ベルタ-New-Revico", "hook": "赤坂", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260218-20_WhyDirect2026", "name": "そばに-New-Revico", "hook": "赤坂", "owner": "赤坂", "stage": "05-受注", "amount": null}, {"campaign": "260218-20_WhyDirect2026", "name": "新日本製薬-New4-Revico", "hook": "赤坂", "owner": "赤坂", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260218-20_WhyDirect2026", "name": "キャンバス-New-s", "hook": "赤坂", "owner": "赤坂", "stage": "00-意思決定できず", "amount": null}, {"campaign": "260218-20_WhyDirect2026", "name": "nijito-New2-Revico", "hook": "赤坂", "owner": "赤坂", "stage": "05-受注", "amount": null}, {"campaign": "260218-20_WhyDirect2026", "name": "やずや-New-Revico", "hook": "赤坂", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260218-20_WhyDirect2026", "name": "ユーグレナ-New-Revico", "hook": "吉岡", "owner": "赤坂", "stage": "00-意思決定できず", "amount": null}, {"campaign": "260218-20_WhyDirect2026", "name": "Morght-New-v", "hook": "井上", "owner": "赤坂", "stage": "00-意思決定できず", "amount": null}, {"campaign": "260218-20_WhyDirect2026", "name": "GDO-New7-v", "hook": "井上", "owner": "赤坂", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260218-20_WhyDirect2026", "name": "フォーマルクライン-New-ReviCo", "hook": "赤坂", "owner": "赤坂", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260218-20_WhyDirect2026", "name": "キャンピングカー_New_ReviCo", "hook": "吉岡", "owner": "工藤", "stage": "00-意思決定できず", "amount": null}, {"campaign": "260218-20_WhyDirect2026", "name": "mitaseru JAPAN-New-sc", "hook": "井上", "owner": "川本", "stage": "00-機会なし", "amount": null}, {"campaign": "260218-20_WhyDirect2026", "name": "オンワードデジタルラボ-New2-ReviCo", "hook": "赤坂", "owner": "赤坂", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260218-20_WhyDirect2026", "name": "UHA味覚糖-New-Pro", "hook": "赤坂", "owner": "赤坂", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260226-27_イーコマースフェア", "name": "第一石鹸-New-sc", "hook": "赤坂", "owner": "赤坂", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260226-27_イーコマースフェア", "name": "ケフラン-New-ReviCo", "hook": "倉井", "owner": "倉井", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260226-27_イーコマースフェア", "name": "アイリスプラザ-New-sc", "hook": "川口", "owner": "川口", "stage": "00-意思決定できず", "amount": null}, {"campaign": "260226-27_イーコマースフェア", "name": "東京ソワール（kuros'）-Cross-ReviCo", "hook": "倉井", "owner": "倉井", "stage": "00-意思決定できず", "amount": null}, {"campaign": "260226-27_イーコマースフェア", "name": "ブティック社-New-sc", "hook": "川本", "owner": "川本", "stage": "00-意思決定できず", "amount": 230000}, {"campaign": "260226-27_イーコマースフェア", "name": "横浜ネットサポート（P）-New-Revico", "hook": "赤坂", "owner": "赤坂", "stage": "00-[Pアポ] 情報提供で終了", "amount": null}, {"campaign": "260303_visumo主催動画活用共催セミナー", "name": "ボーダレス（P）-New-sc", "hook": "IS左治木", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260303_visumo主催動画活用共催セミナー", "name": "フジランド-New-sc-ReviCo", "hook": "赤坂", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260303_visumo主催動画活用共催セミナー", "name": "パラドゥ-New-v", "hook": "IS左治木", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260303_visumo主催動画活用共催セミナー", "name": "クレ・ドゥ・レーブ-New-sc", "hook": "IS左治木", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260303_visumo主催動画活用共催セミナー", "name": "ベッセル-New-sc", "hook": "IS左治木", "owner": "赤坂", "stage": "00-意思決定できず", "amount": null}, {"campaign": "260303_visumo主催動画活用共催セミナー", "name": "宝島社-New2-sc", "hook": "IS左治木", "owner": "赤坂", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260303_visumo主催動画活用共催セミナー", "name": "サジーワン-New-sc", "hook": "IS左治木", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260303_visumo主催動画活用共催セミナー", "name": "ナガノトマト-New-sc", "hook": "IS左治木", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260310_ナーチャセミナーLOWYA事例", "name": "第一ビニール-New2-ReviCo", "hook": "IS笠井", "owner": "赤坂", "stage": "00-意思決定できず", "amount": null}, {"campaign": "260310_ナーチャセミナーLOWYA事例", "name": "栗原-New（解約企業）-v", "hook": "IS笠井", "owner": "赤坂", "stage": "00-意思決定できず", "amount": null}, {"campaign": "260310_ナーチャセミナーLOWYA事例", "name": "エレコム-New（既存）-v", "hook": "IS左治木", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260310_ナーチャセミナーLOWYA事例", "name": "中山福-New-sc", "hook": "IS笠井", "owner": "赤坂", "stage": "00-意思決定できず", "amount": null}, {"campaign": "260310_ナーチャセミナーLOWYA事例", "name": "シンコールインテリア-New2-sc", "hook": "IS笠井", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260310_ナーチャセミナーLOWYA事例", "name": "玉俊工業所-New-sc", "hook": "IS笠井", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260310_ナーチャセミナーLOWYA事例", "name": "ベッセル-New-sc", "hook": "IS左治木", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260310_ナーチャセミナーLOWYA事例", "name": "イオンモール-New2-sc", "hook": "IS笠井", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260310_ナーチャセミナーLOWYA事例", "name": "モーブル-New3-sc", "hook": "IS笠井", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260310_ナーチャセミナーLOWYA事例", "name": "アスプルンド-New2-sc", "hook": "IS笠井", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260313_ecbeingセミナー", "name": "ビームス-Cross-emotag", "hook": "吉岡", "owner": "川口", "stage": "00-意思決定できず", "amount": null}, {"campaign": "260317-19_DirectAgenda", "name": "サンスター-New-ReviCo", "hook": "吉岡", "owner": "倉井", "stage": "00-機会なし", "amount": null}, {"campaign": "260317-19_DirectAgenda", "name": "リンツ-New-sc", "hook": "本田", "owner": "本田", "stage": "00-機会なし", "amount": null}, {"campaign": "260317-19_DirectAgenda", "name": "シンクロ‐New2‐sc", "hook": "吉岡", "owner": "本田", "stage": "00-機会なし", "amount": null}, {"campaign": "260317-19_DirectAgenda", "name": "UNOLD-New-ReviCo", "hook": "本田", "owner": "本田", "stage": "00-機会なし", "amount": null}, {"campaign": "260317-19_DirectAgenda", "name": "セレス-New-sc", "hook": "本田", "owner": "本田", "stage": "00-機会なし", "amount": null}, {"campaign": "260317-19_DirectAgenda", "name": "カルビー‐Cross‐ReviCo", "hook": "本田", "owner": "本田", "stage": "05-受注", "amount": null}, {"campaign": "260317-19_DirectAgenda", "name": "サンスター-New-emotag", "hook": "吉岡", "owner": "吉岡", "stage": "00-機会なし", "amount": null}, {"campaign": "260317-19_DirectAgenda", "name": "東京ガス‐New‐ReviCo", "hook": "本田", "owner": "本田", "stage": "03-価格・スケジュール合意", "amount": null}, {"campaign": "260317-19_DirectAgenda", "name": "FABRIC TOKYO-New2-ReviCo", "hook": "本田", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260317-19_DirectAgenda", "name": "オプテージ-New-ReviCo", "hook": "本田", "owner": "本田", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260317-19_DirectAgenda", "name": "トウ・キューピー-New2-ReviCo", "hook": "赤坂", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260317-19_DirectAgenda", "name": "ビューティ・ミッション-New2-ReviCo", "hook": "赤坂", "owner": "赤坂", "stage": "05-受注", "amount": null}, {"campaign": "260317-19_DirectAgenda", "name": "青島クラフト-New2-sc", "hook": "本田", "owner": "本田", "stage": "00-機会なし", "amount": null}, {"campaign": "260317-19_DirectAgenda", "name": "ZENBJAPAN-New2-ReviCo", "hook": "赤坂", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260317-19_DirectAgenda", "name": "ディセンシア-New5-v", "hook": "赤坂", "owner": "赤坂", "stage": "05-受注", "amount": 400000}, {"campaign": "260317-19_DirectAgenda", "name": "BuySell Technologies-Cross-ReviCo", "hook": "吉岡", "owner": "倉井", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260317-19_DirectAgenda", "name": "コメ兵-New-ReviCo", "hook": "吉岡", "owner": "川本", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260317-19_DirectAgenda", "name": "ゲオ（新規事業）-Cross-ReviCo", "hook": "千林", "owner": "赤坂", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260319_通販通信ECMO食品向け共催セミナー", "name": "森永乳業クリニコ-New-ReviCo", "hook": "IS笠井", "owner": "倉井", "stage": "00-機会なし", "amount": null}, {"campaign": "260402_ナーチャセミナーReviCo登壇ワークマン事例再放送", "name": "ファイテン-New-ReviCo", "hook": "IS左治木", "owner": "倉井", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260408_ファン・マーケティング共催セミナー", "name": "ワイズ製薬株式会社-New-ReviCo", "hook": "IS笠井", "owner": "川本", "stage": "00-機会なし", "amount": null}, {"campaign": "260408_ファン・マーケティング共催セミナー", "name": "加藤産業-New-sc", "hook": "IS笠井", "owner": "川本", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260408_ファン・マーケティング共催セミナー", "name": "アピデ-New-ReviCo", "hook": "IS笠井", "owner": "川本", "stage": "00-機会なし", "amount": null}, {"campaign": "260416_ナーチャセミナースタッフ投稿とvisumo活用", "name": "がいあプロジェクト-Cross-S", "hook": "布施", "owner": "本田", "stage": "00-意思決定できず", "amount": null}, {"campaign": "260416_ナーチャセミナースタッフ投稿とvisumo活用", "name": "がいあプロジェクト-Cross-emotag", "hook": "布施", "owner": "本田", "stage": "05-受注", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "ルネサンス-New6-ReviCo", "hook": "佐藤", "owner": "赤坂", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "東芝ライフスタイル-New2-ReviCo", "hook": "赤坂", "owner": "赤坂", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "立飛ホスピタリティマネジメント-New2-sc", "hook": "IS笠井", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "ロイヤルホームセンター-New6-sc", "hook": "千林", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "Olu.‐New‐sc", "hook": "本田", "owner": "本田", "stage": "03-価格・スケジュール合意", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "東京都公立大学法人−New-sc", "hook": "IS笠井", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "中沢硝子建窓-New-sc", "hook": "IS左治木", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "日本空港ビルデング-New2-Pro", "hook": "川口", "owner": "川口", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "コニカミノルタプラネタリウム-New-Pro", "hook": "川口", "owner": "川口", "stage": "00-機会なし", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "株式会社TakaraTec-New-Pro", "hook": "川口", "owner": "川口", "stage": "03-価格・スケジュール合意", "amount": 250000}, {"campaign": "260422-24_MarketingWeek", "name": "アーステック-New-Pro", "hook": "川口", "owner": "川口", "stage": "05-受注", "amount": 128000}, {"campaign": "260422-24_MarketingWeek", "name": "国太楼-New-Pro", "hook": "川口", "owner": "川口", "stage": "02-意思決定者の価値合意", "amount": 250000}, {"campaign": "260422-24_MarketingWeek", "name": "ピー・エス・コープ-New-ReviCo", "hook": "倉井", "owner": "倉井", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "UCCコーヒープロフェッショナル-New-ReviCo", "hook": "吉岡", "owner": "倉井", "stage": "03-価格・スケジュール合意", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "ジョイフル本田（太洋社印刷所）-New-ReviCo", "hook": "吉岡", "owner": "倉井", "stage": "05-受注", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "トレジャー・ファクトリー-New-ReviCo", "hook": "吉岡", "owner": "倉井", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "ウェディングボックス‐New‐sc", "hook": "本田", "owner": "本田", "stage": "05-受注", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "エルプランニング-New-ReviCo", "hook": "倉井", "owner": "倉井", "stage": "00-[Pアポ] 情報提供で終了", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "ムラサキスポーツ-New-ReviCo", "hook": "倉井", "owner": "倉井", "stage": "03-価格・スケジュール合意", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "エア・ウォーターアグリ&フーズ-New-sc", "hook": "IS笠井", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "ウェディングボックス‐Add‐デザイン調整", "hook": "本田", "owner": "本田", "stage": "00-機会なし", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "PLAN-B-New-Pro", "hook": "川口", "owner": "川口", "stage": "00-[Pアポ] 情報提供で終了", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "エムアイフードスタイル-New2-sc", "hook": "千林", "owner": "赤坂", "stage": "03-価格・スケジュール合意", "amount": 250000}, {"campaign": "260422-24_MarketingWeek", "name": "カクヤス-New-ReviCo", "hook": "江口", "owner": "江口", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "榮太郎本舗-Add-Pro移行", "hook": "川本", "owner": "赤坂", "stage": "05-受注", "amount": 550000}, {"campaign": "260422-24_MarketingWeek", "name": "マルマン-New3-sc", "hook": "江口", "owner": "赤坂", "stage": "02-意思決定者の価値合意", "amount": 56500}, {"campaign": "260422-24_MarketingWeek", "name": "HK Global Japan-New-sc", "hook": "川本", "owner": "川本", "stage": "02-意思決定者の価値合意", "amount": 260000}, {"campaign": "260422-24_MarketingWeek", "name": "カグクロ-New-ReviCo", "hook": "川本", "owner": "川本", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "ゲオ（あれこれレンタル）-New-ReviCo", "hook": "工藤", "owner": "倉井", "stage": "03-価格・スケジュール合意", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "ゲオ（あれこれレンタル）-New-emotag", "hook": "工藤", "owner": "倉井", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "ルネサンス-New-emotag", "hook": "赤坂", "owner": "赤坂", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "共栄社-New2-sc", "hook": "赤坂", "owner": "赤坂", "stage": "00-意思決定できず", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "東芝ライフスタイル-New2-sc", "hook": "赤坂", "owner": "赤坂", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260422-24_MarketingWeek", "name": "TOTO-New2-sc", "hook": "赤坂", "owner": "赤坂", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260423_ECのミカタマーケティングカンファレンス", "name": "レミントン-New-emoreco", "hook": "山本", "owner": "山本", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260423_ECのミカタマーケティングカンファレンス", "name": "レミントン-New-emotag", "hook": "山本", "owner": "山本", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260423_ECのミカタマーケティングカンファレンス", "name": "ファンケル-New-emoreco", "hook": "山本", "owner": "山本", "stage": "00-機会なし", "amount": null}, {"campaign": "260423_ECのミカタマーケティングカンファレンス", "name": "ファンケル-New-emotag", "hook": "山本", "owner": "山本", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260423_ECのミカタマーケティングカンファレンス", "name": "エキップ-New-Pro", "hook": "高橋", "owner": "江口", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260423_ECのミカタマーケティングカンファレンス", "name": "日本FEELING-New-sc", "hook": "IS笠井", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260423_ECのミカタマーケティングカンファレンス", "name": "HRC-New-sc", "hook": "吉岡", "owner": "赤坂", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260423_ECのミカタマーケティングカンファレンス", "name": "シュッピン-New3-sc", "hook": "IS笠井", "owner": "川本", "stage": "00-機会なし", "amount": null}, {"campaign": "260423_ECのミカタマーケティングカンファレンス", "name": "レミントン-New-ReviCo", "hook": "山本", "owner": "倉井", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260428_WUZZY主催アパレルEC共催セミナー", "name": "ヘラルボニー-New-sc", "hook": "IS笠井", "owner": "川本", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260428_WUZZY主催アパレルEC共催セミナー", "name": "コイズミクロージング-New-sc", "hook": "IS笠井", "owner": "川本", "stage": "00-機会なし", "amount": null}, {"campaign": "260428-0506_visumo主催動画活用共催セミナー再放送", "name": "ワッツ-New3-sc", "hook": "IS左治木", "owner": "赤坂", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260520_コロニーインタラクティブ共催セミナー", "name": "Great Dane Brewing-New-sc", "hook": "IS笠井", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260520_コロニーインタラクティブ共催セミナー", "name": "Konny株式会社-New-sc", "hook": "IS左治木", "owner": "赤坂", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260520_コロニーインタラクティブ共催セミナー", "name": "GROWLAND-New-ReviCo", "hook": "IS左治木", "owner": "赤坂", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260522_ecbeing FORUM2026", "name": "DCM-New3-Prosc v s", "hook": "ecbeing", "owner": "川口", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260522_ecbeing FORUM2026", "name": "がいあプロジェクト-Cross-emotag2", "hook": "布施", "owner": "本田", "stage": "05-受注", "amount": null}, {"campaign": "260522_ecbeing FORUM2026", "name": "鎌倉シャツ-Add-AIレビュー要約", "hook": "飛高", "owner": "江口", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260522_ecbeing FORUM2026", "name": "ミヨシ石鹸-New-ReviCo", "hook": "井上", "owner": "川本", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260522_ecbeing FORUM2026", "name": "関東食糧-New-Pro", "hook": "川口", "owner": "川口", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260522_ecbeing FORUM2026", "name": "ダルトン-Cross-emotag", "hook": "高橋", "owner": "江口", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260522_ecbeing FORUM2026", "name": "サラヤ(ecbeing)-New-emoreco", "hook": "ecbeing　竹宮", "owner": "川口", "stage": "03-価格・スケジュール合意", "amount": null}, {"campaign": "260522_ecbeing FORUM2026", "name": "ロフトマン‐Cross‐S", "hook": "本田", "owner": "本田", "stage": "00-意思決定できず", "amount": null}, {"campaign": "260522_ecbeing FORUM2026", "name": "オッシュマンズ-New-emoreco", "hook": "ecbeing 相馬", "owner": "川口", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260522_ecbeing FORUM2026", "name": "オッシュマンズ-New-emotag", "hook": "ecbeing 相馬", "owner": "川口", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260526_Faber社共催GEOセミナー", "name": "タイガー魔法瓶-New4-sc", "hook": "IS笠井", "owner": "赤坂", "stage": "00-意思決定できず", "amount": null}, {"campaign": "260526_Faber社共催GEOセミナー", "name": "株式会社visumo-New-sc", "hook": "ISXX", "owner": "遠藤", "stage": "05-受注", "amount": null}, {"campaign": "260527_ECMO主催共催ECカンファレンス", "name": "PRコーポレーション-New3-sc", "hook": "IS笠井", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260527_ECMO主催共催ECカンファレンス", "name": "株式会社十字屋-New4-sc", "hook": "IS笠井", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260527_ECMO主催共催ECカンファレンス", "name": "山岸-New-ReviCo", "hook": "IS笠井", "owner": "赤坂", "stage": "00-機会なし", "amount": null}, {"campaign": "260527_ECMO主催共催ECカンファレンス", "name": "三越伊勢丹-New4-sc", "hook": "IS笠井", "owner": "川本", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260527_ECMO主催共催ECカンファレンス", "name": "AsoboLabo-New-sc", "hook": "IS笠井", "owner": "川本", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260610-12_commerce summit", "name": "ポンテヴェキオホッタ-New-sc", "hook": "本田", "owner": "本田", "stage": "02-意思決定者の価値合意", "amount": null}, {"campaign": "260610-12_commerce summit", "name": "オイシックス・ラ・大地株-Cross-sc", "hook": "本田", "owner": "本田", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260610-12_commerce summit", "name": "イズミ‐New2‐sc", "hook": "本田", "owner": "本田", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260610-12_commerce summit", "name": "IKEA‐New‐sc", "hook": "本田", "owner": "本田", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260610-12_commerce summit", "name": "大和-New-ReviCo", "hook": "吉岡", "owner": "倉井", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260610-12_commerce summit", "name": "千趣会-Cross-emotag", "hook": "吉岡", "owner": "川本", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260610-12_commerce summit", "name": "オイシックス‐Cross‐ReviCo", "hook": "本田", "owner": "本田", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260610-12_commerce summit", "name": "そごう・西武_new_emoreco", "hook": "吉岡", "owner": "山本", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260610-12_commerce summit", "name": "そごう・西武_new_emotag", "hook": "吉岡", "owner": "山本", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260610-12_commerce summit", "name": "TSI-New5-Pro", "hook": "赤坂", "owner": "赤坂", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260610-12_commerce summit", "name": "ワコール-New-emotag", "hook": "川口", "owner": "川口", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260610-12_commerce summit", "name": "ワコール-New-ReviCo", "hook": "川口", "owner": "川口", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260610-12_commerce summit", "name": "キッコーマン-Cross-ReviCo", "hook": "吉岡", "owner": "赤坂", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260610-12_commerce summit", "name": "阪急阪神百貨店-New-ReviCo", "hook": "吉岡", "owner": "倉井", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260610-12_commerce summit", "name": "岡本-New-ReviCo", "hook": "吉岡", "owner": "本田", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260611_UNIVERSE PULSE共催セミナー（キーコーヒー様登壇）", "name": "フジ日本株式会社-New-sc", "hook": "IS笠井", "owner": "川本", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260611_UNIVERSE PULSE共催セミナー（キーコーヒー様登壇）", "name": "三昭紙業-New-sc", "hook": "IS笠井", "owner": "赤坂", "stage": "01-推進者の価値合意", "amount": null}, {"campaign": "260611_UNIVERSE PULSE共催セミナー（キーコーヒー様登壇）", "name": "EPEIOS JAPAN-New3-sc", "hook": "IS笠井", "owner": "川本", "stage": "01-推進者の価値合意", "amount": null}];
+
+function fmt(n) {
+  return n.toLocaleString("ja-JP");
+}
+
+function fmtAmount(n) {
+  if (n === null || n === undefined) return "—";
+  return "¥" + n.toLocaleString("ja-JP");
+}
+
+const STAGE_COLOR = {
+  "00-機会なし": "#A0A0A0",
+  "00-意思決定できず": "#A0A0A0",
+  "00-他の方法に決定": "#A0A0A0",
+  "00-[Pアポ] 情報提供で終了": "#A0A0A0",
+  "00-[Pアポ] 案件進行中": "#A0A0A0",
+  "01-推進者の価値合意": "#F5DC73",
+  "02-意思決定者の価値合意": "#65B6D4",
+  "03-価格・スケジュール合意": "#AC7AB3",
+  "04-当月受注可能": "#AC7AB3",
+  "05-受注": "#7CC7B7"
+};
+
+const selectEl = document.getElementById("eventSelect");
+const detailCard = document.getElementById("detailCard");
+const oppTableBody = document.getElementById("oppTableBody");
+const oppTableTitle = document.getElementById("oppTableTitle");
+const noOppMsg = document.getElementById("noOppMsg");
+const oppTable = document.getElementById("oppTable");
+const rangeNote = document.getElementById("rangeNote");
+
+DATA.forEach((ev, idx) => {
+  const opt = document.createElement("option");
+  opt.value = idx;
+  opt.textContent = `${ev.date}　${ev.name}`;
+  selectEl.appendChild(opt);
+});
+
+rangeNote.textContent = `全${DATA.length}件`;
+
+function renderDetail(idx) {
+  const ev = DATA[idx];
+  const w1 = ev.total_leads ? (ev.mikomi / ev.total_leads) * 100 : 0;
+  const w2 = ev.total_leads ? (ev.opp_total / ev.total_leads) * 100 : 0;
+
+  detailCard.innerHTML = `
+    <p class="event-name">${ev.name}</p>
+    <p class="event-date">開催日：${ev.date}</p>
+    <div class="metric-grid">
+      <div class="metric">
+        <div class="num">${fmt(ev.total_leads)}</div>
+        <div class="label">全リード数</div>
+      </div>
+      <div class="metric accent-mikomi">
+        <div class="num">${fmt(ev.mikomi)}</div>
+        <div class="label">ISフォロー該当リード</div>
+      </div>
+      <div class="metric accent-opp">
+        <div class="num">${fmt(ev.opp_total)}</div>
+        <div class="label">商談数</div>
+      </div>
+      <div class="metric accent-valid">
+        <div class="num">${fmt(ev.opp_valid)}</div>
+        <div class="label">有効商談数</div>
+      </div>
+      <div class="metric accent-order">
+        <div class="num">${fmt(ev.opp_order)}</div>
+        <div class="label">受注数</div>
+      </div>
+    </div>
+    <div class="funnel">
+      <div class="funnel-bar">
+        <div style="width:${w1}%; background:#EDAA86;"></div>
+        <div style="width:${Math.max(w2-w1,0)}%; background:#7CC7B7;"></div>
+      </div>
+      <div class="funnel-legend">
+        <span><span class="dot" style="background:#EDAA86;"></span>全リードに対するISフォロー比率：${ev.total_leads ? Math.round(ev.mikomi/ev.total_leads*100) : 0}%</span>
+        <span><span class="dot" style="background:#7CC7B7;"></span>全リードに対する商談化率：${ev.total_leads ? Math.round(ev.opp_total/ev.total_leads*100) : 0}%</span>
+        <span><span class="dot" style="background:#4E94AC;"></span>商談に対する有効商談率：${ev.opp_total ? Math.round(ev.opp_valid/ev.opp_total*100) : 0}%</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderOppTable(idx) {
+  const ev = DATA[idx];
+  const rows = OPPS.filter(o => o.campaign === ev.name);
+
+  oppTableTitle.textContent = `商談詳細（${ev.name}）`;
+  oppTableBody.innerHTML = "";
+
+  if (rows.length === 0) {
+    oppTable.style.display = "none";
+    noOppMsg.style.display = "block";
+    return;
+  }
+  oppTable.style.display = "table";
+  noOppMsg.style.display = "none";
+
+  rows.forEach(o => {
+    const tr = document.createElement("tr");
+    const color = STAGE_COLOR[o.stage] || "#A0A0A0";
+    tr.innerHTML = `
+      <td style="text-align:left;">${o.name}</td>
+      <td style="text-align:left;">${o.hook}</td>
+      <td style="text-align:left;">${o.owner}</td>
+      <td style="text-align:left;"><span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:${color}; margin-right:6px;"></span>${o.stage}</td>
+      <td>${fmtAmount(o.amount)}</td>
+    `;
+    oppTableBody.appendChild(tr);
+  });
+}
+
+function selectEvent(idx) {
+  renderDetail(idx);
+  renderOppTable(idx);
+}
+
+selectEl.addEventListener("change", (e) => selectEvent(Number(e.target.value)));
+
+selectEl.value = 0;
+selectEvent(0);
+</script>
+
+</body>
+</html>
